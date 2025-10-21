@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZY Phone</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background-color: white;
+            border-radius: 40px;
+            border: 12px solid #333;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .status-bar {
+            height: 44px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            background-color: transparent;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+        
+        .time {
+            font-size: 15px;
+            font-weight: 600;
+        }
+        
+        .status-icons {
+            display: flex;
+            align-items: center;
+        }
+        
+        .wifi-icon {
+            width: 18px;
+            height: 14px;
+            margin-right: 8px;
+        }
+        
+        .battery-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .battery-percent {
+            font-size: 14px;
+            margin-right: 4px;
+        }
+        
+        .battery-icon {
+            width: 25px;
+            height: 12px;
+            position: relative;
+            border: 1px solid #000;
+            border-radius: 2px;
+        }
+        
+        .battery-icon::after {
+            content: '';
+            position: absolute;
+            right: -3px;
+            top: 3px;
+            width: 2px;
+            height: 4px;
+            background-color: #000;
+            border-radius: 0 1px 1px 0;
+        }
+        
+        .battery-level {
+            height: 100%;
+            background-color: #000;
+            border-radius: 1px;
+        }
+        
+        /* 灵动岛样式 - 移到状态栏中间 */
+        .dynamic-island {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 35px;
+            background-color: #000;
+            border-radius: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            top: 5px; /* 在状态栏中间 */
+            z-index: 5;
+        }
+        
+        .dynamic-island:hover {
+            width: 140px;
+        }
+        
+        .island-content {
+            color: white;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .music-icon {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .desktop {
+            width: 100%;
+            height: calc(100% - 44px);
+            position: absolute;
+            top: 44px;
+            left: 0;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 350px;
+            margin-left: 40px;
+            cursor: pointer;
+            align-self: flex-start;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .app-icon img {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .app-name {
+            font-size: 12px;
+            color: #000;
+        }
+        
+        /* 用户信息区域 - 跟随灵动岛上移 */
+        .user-info {
+            position: absolute;
+            top: 60px; /* 灵动岛下方，跟随上移 */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            text-align: center;
+            z-index: 1;
+        }
+        
+        .time-clock {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .avatar-container {
+            margin-bottom: 15px;
+        }
+        
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f0f0f0;
+            cursor: pointer;
+        }
+        
+        .user-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        
+        .user-name:hover, .user-bio:hover, .user-location:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .user-bio {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .user-location {
+            font-size: 14px;
+            color: #888;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .location-icon {
+            width: 14px;
+            height: 14px;
+        }
+        
+        /* 上传头像模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 300px;
+            text-align: center;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .modal-button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .local-upload {
+            background-color: #007AFF;
+            color: white;
+        }
+        
+        .url-upload {
+            background-color: #34C759;
+            color: white;
+        }
+        
+        .cancel-upload {
+            background-color: #FF3B30;
+            color: white;
+        }
+        
+        #avatar-url {
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        /* 设置应用样式 */
+       .settings-app {
+       position: absolute;
+       top: 0;
+       left: 0;
+       width: 100%;
+       height: 100%;
+       background-color: white;
+       z-index: 20;
+       display: none;
+       overflow-y: auto;
+       padding-top: 44px;
+    }
+     .settings-content {
+    height: calc(100% - 44px);
+    overflow-y: auto;
+    padding-bottom: 20px;
+   }   
+   
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .settings-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .close-settings {
+            font-size: 16px;
+            color: #007AFF;
+            cursor: pointer;
+        }
+        
+        .settings-section {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .settings-section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .settings-item {
+            margin-bottom: 15px;
+        }
+        
+        .settings-label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .settings-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .settings-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            background-color: white;
+        }
+        
+        .settings-range {
+            width: 100%;
+        }
+        
+        .range-value {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .settings-button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+/* 设置应用样式 */
+.settings-app {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: white;
+    z-index: 20;
+    display: none;
+    overflow-y: auto;
+    padding-top: 44px;
+}
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .settings-button.secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        /* 美化应用样式 */
+.beautify-app {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: white;
+    z-index: 20;
+    display: none;
+    overflow-y: auto;
+    padding-top: 44px;
+}
+
+/* 添加字体样式 */
+@font-face {
+    font-family: 'CustomFont';
+    src: url('');
+}
+
+.custom-font {
+    font-family: 'CustomFont', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* 字体大小调整样式 */
+.font-size-12 { font-size: 12px; }
+.font-size-13 { font-size: 13px; }
+.font-size-14 { font-size: 14px; }
+.font-size-15 { font-size: 15px; }
+.font-size-16 { font-size: 16px; }
+.font-size-17 { font-size: 17px; }
+.font-size-18 { font-size: 18px; }
+
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <div class="time" id="current-time">12:00</div>
+            <div class="dynamic-island" id="dynamic-island">
+                <div class="island-content">
+                    <svg class="music-icon" viewBox="0 0 16 16" fill="white">
+                        <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                        <path d="M11.536 5.464a.5.5 0 0 1 .708.708l-4.096 4.096a.5.5 0 0 1-.708 0L5.464 9.182a.5.5 0 1 1 .708-.708l1.768 1.768 3.596-3.596z"/>
+                    </svg>
+                    <span>未播放</span>
+                </div>
+            </div>
+            <div class="status-icons">
+                <svg class="wifi-icon" id="wifi-icon" viewBox="0 0 18 14" fill="none">
+                    <path d="M9 3C12.5 3 15.5 5 17 8" stroke="black" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M9 6C11 6 12.5 7 13.5 8.5" stroke="black" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M9 9C9.5 9 10 9.5 10 10" stroke="black" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <div class="battery-container">
+                    <span class="battery-percent" id="battery-percent">71%</span>
+                    <div class="battery-icon">
+                        <div class="battery-level" id="battery-level" style="width: 71%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 用户信息区域 -->
+        <div class="user-info">
+            <div class="time-clock" id="time-clock">00:00:00</div>
+            <div class="avatar-container">
+                <img src="https://files.catbox.moe/bomb2n.svg" alt="头像" class="avatar" id="user-avatar">
+            </div>
+            <div class="user-name" id="user-name" contenteditable="true">用户名</div>
+            <div class="user-bio" id="user-bio" contenteditable="true">这个人很懒，什么都没有写</div>
+            <div class="user-location" id="user-location" contenteditable="true">
+                <svg class="location-icon" viewBox="0 0 16 16" fill="#888">
+                    <path d="M8 0a5 5 0 0 0-5 5c0 5 5 10 5 10s5-5 5-10a5 5 0 0 0-5-5zm0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
+                </svg>
+                <span>中国</span>
+            </div>
+        </div>
+        
+        <div class="desktop">
+    <div class="apps-row" style="display: flex; align-items: flex-start; margin-top: 10px; margin-left: 5px; gap: 2px;">
+        <div class="app-icon" id="settings-app-icon">
+            <img src="https://i.postimg.cc/vH0qpvRK/Camera-1040g3k031nqef8br58eg5q0b7m3398be78kejtg.jpg" alt="设置">
+            <div class="app-name">设置</div>
+        </div>
+        
+        <div class="app-icon" id="beautify-app-icon">
+            <img src="https://i.postimg.cc/brT6fvHw/Camera-XHS-17592388430141040g2sg317nm2hop3q605pn53sunc3qdjdrbdv0.jpg" alt="美化">
+            <div class="app-name">美化</div>
+        </div>
+    </div>
+</div>
+        
+    
+        <!-- 设置应用界面 -->
+        <div class="settings-app" id="settings-app">
+            <div class="settings-header">
+                <div class="settings-title">设置</div>
+                <div class="close-settings" id="close-settings">完成</div>
+            </div>
+            <div class="settings-content">
+            
+            <div class="settings-section">
+                <div class="settings-section-title">API 配置</div>
+                
+                <div class="settings-item">
+                    <label class="settings-label">API 使用端点</label>
+                    <select class="settings-select" id="api-provider">
+                        <option value="openai">OpenAI</option>
+                    </select>
+                </div>
+                
+                <div class="settings-item">
+                    <label class="settings-label">API 反代地址</label>
+                    <input type="text" class="settings-input" id="api-endpoint" placeholder="例如: https://x666.me/v1">
+                </div>
+                
+                <div class="settings-item">
+                    <label class="settings-label">API 密钥</label>
+                    <input type="password" class="settings-input" id="api-key" placeholder="输入您的API密钥">
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <div class="settings-section-title">模型设置</div>
+                
+                <div class="settings-item">
+                    <label class="settings-label">输入模型</label>
+                    <input type="text" class="settings-input" id="model-name" placeholder="输入模型名称">
+                </div>
+                
+    <!-- 新增的拉取模型功能 -->
+    <div class="settings-item">
+        <label class="settings-label">可用模型列表</label>
+        <select class="settings-select" id="model-list" style="display: none;">
+            <option value="">请先拉取模型</option>
+        </select>
+        <button class="settings-button secondary" id="fetch-models" style="margin-top: 10px;">拉取模型</button>
+        <div id="fetch-status" style="font-size: 12px; color: #666; margin-top: 5px;"></div>
+    </div>
+    
+    <div class="settings-item">
+        <label class="settings-label">温度 (0.7-1.2)</label>
+        <input type="range" class="settings-range" id="temperature" min="0.7" max="1.2" step="0.1" value="0.8">
+        <div class="range-value" id="temperature-value">0.8</div>
+    </div>
+</div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">数据管理</div>
+                
+                <button class="settings-button" id="save-settings">保存设置</button>
+                <button class="settings-button secondary" id="export-data">导出数据</button>
+                <button class="settings-button secondary" id="import-data">导入备份</button>
+            </div>
+        </div>
+    </div> <!-- 结束 settings-content -->
+    </div>
+
+<!-- 美化应用界面 -->
+<div class="beautify-app" id="beautify-app">
+    <div class="settings-header">
+        <div class="settings-title">美化</div>
+        <div class="close-settings" id="close-beautify">完成</div>
+    </div>
+    <div class="settings-content">
+        <div class="settings-section">
+            <div class="settings-section-title">壁纸设置</div>
+            
+            <div class="settings-item">
+                <label class="settings-label">当前壁纸</label>
+                <div id="current-wallpaper-preview" style="width: 100%; height: 150px; background-color: #f0f0f0; border-radius: 8px; margin-bottom: 10px; background-size: cover; background-position: center;"></div>
+            </div>
+            
+            <div class="settings-item">
+                <label class="settings-label">上传方式</label>
+                <div style="display: flex; gap: 10px;">
+                    <button class="settings-button secondary" id="local-wallpaper">本地上传</button>
+                    <button class="settings-button secondary" id="url-wallpaper">网络链接</button>
+                </div>
+            </div>
+            
+            <div id="url-wallpaper-input" style="display: none; margin-top: 10px;">
+                <input type="text" id="wallpaper-url" class="settings-input" placeholder="请输入壁纸图片URL">
+                <button class="settings-button" id="confirm-wallpaper-url" style="margin-top: 10px;">确认使用</button>
+            </div>
+        </div>
+        <!-- 壁纸上传文件输入 -->
+<input type="file" id="wallpaper-file" accept="image/*" style="display: none;">
+        <!-- 字体设置部分 - 移动到美化应用内部，壁纸设置下面 -->
+        <div class="settings-section">
+            <div class="settings-section-title">字体设置</div>
+            
+            <div class="settings-item">
+                <label class="settings-label">字体URL (支持.ttf, .otf, .woff, .woff2)</label>
+                <input type="text" class="settings-input" id="font-url" placeholder="请输入字体文件的URL链接">
+                <button class="settings-button secondary" id="preview-font" style="margin-top: 10px;">预览字体</button>
+            </div>
+            
+            <div class="settings-item">
+                <label class="settings-label">字体预览</label>
+                <div id="font-preview" style="padding: 15px; border: 1px solid #ddd; border-radius: 5px; margin-top: 10px; min-height: 60px; background-color: #f9f9f9;">
+                    <p style="margin: 0;">这是一段预览文字，用于展示当前字体效果。</p>
+                    <p style="margin: 10px 0 0 0;">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+                    <p style="margin: 5px 0 0 0;">1234567890</p>
+                </div>
+            </div>
+            
+            <div class="settings-item">
+                <label class="settings-label">整体字体大小 (12-18px)</label>
+                <input type="range" class="settings-range" id="font-size" min="12" max="18" step="1" value="14">
+                <div class="range-value" id="font-size-value">14px</div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="settings-button" id="save-font-settings">保存字体设置</button>
+                <button class="settings-button secondary" id="reset-font">恢复默认字体</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- 上传头像模态框 -->
+    <div class="modal" id="avatar-modal">
+        <div class="modal-content">
+            <h3>上传头像</h3>
+            <div id="url-upload" style="display: none;">
+                <input type="text" id="avatar-url" placeholder="请输入图片URL">
+                <div class="modal-buttons">
+                    <button class="modal-button confirm-url">确认</button>
+                    <button class="modal-button cancel-upload">取消</button>
+                </div>
+            </div>
+            <div id="upload-options">
+                <div class="modal-buttons">
+                    <button class="modal-button local-upload">本地上传</button>
+                    <button class="modal-button url-upload">网络链接</button>
+                    <button class="modal-button cancel-upload">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入数据文件输入 -->
+    <input type="file" id="import-file" accept=".json" style="display: none;">
+
+    <script>
+        // 更新时间
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('current-time').textContent = `${hours}:${minutes}`;
+            
+            // 更新时间钟
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            document.getElementById('time-clock').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        
+        // 更新Wi-Fi信号强度
+        function updateWifiStrength() {
+            const wifiIcon = document.getElementById('wifi-icon');
+            // 模拟获取Wi-Fi信号强度 (1-3)
+            const strength = navigator.connection ? Math.min(3, Math.floor(navigator.connection.downlink)) : 3;
+            
+            // 清除所有路径
+            wifiIcon.innerHTML = '';
+            
+            // 根据信号强度添加路径
+            const paths = [
+                'M9 3C12.5 3 15.5 5 17 8',
+                'M9 6C11 6 12.5 7 13.5 8.5',
+                'M9 9C9.5 9 10 9.5 10 10'
+            ];
+            
+            for (let i = 0; i < 3; i++) {
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute('d', paths[i]);
+                path.setAttribute('stroke', i < strength ? 'black' : '#ccc');
+                path.setAttribute('stroke-width', '1.5');
+                path.setAttribute('stroke-linecap', 'round');
+                
+                wifiIcon.appendChild(path);
+            }
+        }
+        
+        // 更新电池电量
+        function updateBatteryLevel() {
+            // 尝试获取真实电量，默认为71%
+            let batteryLevel = 71;
+            
+            if (navigator.getBattery) {
+                navigator.getBattery().then(battery => {
+                    batteryLevel = Math.floor(battery.level * 100);
+                    document.getElementById('battery-percent').textContent = `${batteryLevel}%`;
+                    document.getElementById('battery-level').style.width = `${batteryLevel}%`;
+                });
+            } else {
+                document.getElementById('battery-percent').textContent = `${batteryLevel}%`;
+                document.getElementById('battery-level').style.width = `${batteryLevel}%`;
+            }
+        }
+        
+        // 灵动岛音乐播放功能
+        const dynamicIsland = document.getElementById('dynamic-island');
+        let isPlaying = false;
+        
+        dynamicIsland.addEventListener('click', function() {
+            const islandContent = this.querySelector('.island-content');
+            const musicIcon = this.querySelector('.music-icon');
+            
+            isPlaying = !isPlaying;
+            
+            if (isPlaying) {
+                islandContent.innerHTML = `
+                    <svg class="music-icon" viewBox="0 0 16 16" fill="white">
+                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                    </svg>
+                    <span>播放中...</span>
+                `;
+                this.style.width = '150px';
+            } else {
+                islandContent.innerHTML = `
+                    <svg class="music-icon" viewBox="0 0 16 16" fill="white">
+                        <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                        <path d="M11.536 5.464a.5.5 0 0 1 .708.708l-4.096 4.096a.5.5 0 0 1-.708 0L5.464 9.182a.5.5 0 1 1 .708-.708l1.768 1.768 3.596-3.596z"/>
+                    </svg>
+                    <span>未播放</span>
+                `;
+                this.style.width = '120px';
+            }
+        });
+        
+        // 头像上传功能
+        const avatar = document.getElementById('user-avatar');
+        const avatarModal = document.getElementById('avatar-modal');
+        
+        // 点击头像打开上传选项
+        avatar.addEventListener('click', function() {
+            avatarModal.style.display = 'flex';
+        });
+        
+        // 本地上传
+        document.querySelector('.local-upload').addEventListener('click', function() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        avatar.src = e.target.result;
+                        avatarModal.style.display = 'none';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        });
+        
+        // 网络链接上传
+        document.querySelector('.url-upload').addEventListener('click', function() {
+            document.getElementById('upload-options').style.display = 'none';
+            document.getElementById('url-upload').style.display = 'block';
+        });
+        
+        // 确认URL上传
+        document.querySelector('.confirm-url').addEventListener('click', function() {
+            const url = document.getElementById('avatar-url').value.trim();
+            if (url) {
+                // 创建临时图片来验证URL
+                const tempImg = new Image();
+                tempImg.onload = function() {
+                    avatar.src = url;
+                    avatarModal.style.display = 'none';
+                    document.getElementById('avatar-url').value = '';
+                    document.getElementById('upload-options').style.display = 'block';
+                    document.getElementById('url-upload').style.display = 'none';
+                };
+                tempImg.onerror = function() {
+                    alert('图片加载失败，请检查URL是否正确');
+                };
+                tempImg.src = url;
+            }
+        });
+        
+        // 取消上传
+        document.querySelector('.cancel-upload').addEventListener('click', function() {
+            avatarModal.style.display = 'none';
+            document.getElementById('avatar-url').value = '';
+            document.getElementById('upload-options').style.display = 'block';
+            document.getElementById('url-upload').style.display = 'none';
+        });
+        
+        // 点击模态框外部关闭
+        avatarModal.addEventListener('click', function(e) {
+            if (e.target === avatarModal) {
+                avatarModal.style.display = 'none';
+                document.getElementById('avatar-url').value = '';
+                document.getElementById('upload-options').style.display = 'block';
+                document.getElementById('url-upload').style.display = 'none';
+            }
+        });
+        
+        // 设置应用功能
+        const settingsAppIcon = document.getElementById('settings-app-icon');
+        const settingsApp = document.getElementById('settings-app');
+        const closeSettings = document.getElementById('close-settings');
+        
+        // 打开设置应用
+        settingsAppIcon.addEventListener('click', function() {
+            settingsApp.style.display = 'block';
+            loadSettings();
+        });
+        
+        // 关闭设置应用
+        closeSettings.addEventListener('click', function() {
+            settingsApp.style.display = 'none';
+        });
+        
+        // 拉取模型功能
+document.getElementById('fetch-models').addEventListener('click', async function() {
+    const apiEndpoint = document.getElementById('api-endpoint').value;
+    const apiKey = document.getElementById('api-key').value;
+    const statusDiv = document.getElementById('fetch-status');
+    const modelList = document.getElementById('model-list');
+    
+    if (!apiEndpoint) {
+        statusDiv.textContent = '错误：请先填写API反代地址';
+        statusDiv.style.color = '#FF3B30';
+        return;
+    }
+    
+    if (!apiKey) {
+        statusDiv.textContent = '错误：请先填写API密钥';
+        statusDiv.style.color = '#FF3B30';
+        return;
+    }
+    
+    try {
+        statusDiv.textContent = '正在拉取模型列表...';
+        statusDiv.style.color = '#007AFF';
+        
+        // 禁用按钮防止重复点击
+        this.disabled = true;
+        this.textContent = '拉取中...';
+        
+        // 调用API获取模型列表
+        const response = await fetch(apiEndpoint + '/models', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP错误: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        // 清空现有选项
+        modelList.innerHTML = '';
+        
+        // 添加模型选项
+        if (data.data && data.data.length > 0) {
+            data.data.forEach(model => {
+                const option = document.createElement('option');
+                option.value = model.id;
+                option.textContent = model.id;
+                modelList.appendChild(option);
+            });
+            
+            // 显示下拉框
+            modelList.style.display = 'block';
+            statusDiv.textContent = `成功拉取 ${data.data.length} 个模型`;
+            statusDiv.style.color = '#34C759';
+            
+            // 添加模型选择事件
+            modelList.addEventListener('change', function() {
+                if (this.value) {
+                    document.getElementById('model-name').value = this.value;
+                }
+            });
+        } else {
+            statusDiv.textContent = '警告：未找到可用模型';
+            statusDiv.style.color = '#FF9500';
+        }
+        
+    } catch (error) {
+        console.error('拉取模型失败:', error);
+        statusDiv.textContent = `拉取失败: ${error.message}`;
+        statusDiv.style.color = '#FF3B30';
+    } finally {
+        // 恢复按钮状态
+        this.disabled = false;
+        this.textContent = '拉取模型';
+    }
+});
+
+// 在loadSettings函数中添加模型列表的恢复
+function loadSettings() {
+    const settings = JSON.parse(localStorage.getItem('phoneSettings') || '{}');
+    
+    document.getElementById('api-provider').value = settings.apiProvider || 'openai';
+    document.getElementById('api-endpoint').value = settings.apiEndpoint || '';
+    document.getElementById('api-key').value = settings.apiKey || '';
+    document.getElementById('model-name').value = settings.modelName || '';
+    document.getElementById('temperature').value = settings.temperature || 0.8;
+    document.getElementById('temperature-value').textContent = settings.temperature || 0.8;
+    
+    // 如果有保存的模型列表，恢复它
+    if (settings.modelList && settings.modelList.length > 0) {
+        const modelList = document.getElementById('model-list');
+        modelList.innerHTML = '';
+        
+        settings.modelList.forEach(model => {
+            const option = document.createElement('option');
+            option.value = model.id;
+            option.textContent = model.id;
+            modelList.appendChild(option);
+        });
+        
+        modelList.style.display = 'block';
+    }
+}
+
+// 修改保存设置函数，保存模型列表
+document.getElementById('save-settings').addEventListener('click', function() {
+    const modelList = document.getElementById('model-list');
+    const models = [];
+    
+    // 收集模型列表
+    if (modelList.style.display !== 'none') {
+        for (let i = 0; i < modelList.options.length; i++) {
+            models.push({
+                id: modelList.options[i].value,
+                name: modelList.options[i].textContent
+            });
+        }
+    }
+    
+    const settings = {
+        apiProvider: document.getElementById('api-provider').value,
+        apiEndpoint: document.getElementById('api-endpoint').value,
+        apiKey: document.getElementById('api-key').value,
+        modelName: document.getElementById('model-name').value,
+        temperature: parseFloat(document.getElementById('temperature').value),
+        modelList: models
+    };
+    
+    localStorage.setItem('phoneSettings', JSON.stringify(settings));
+    alert('设置已保存！');
+});
+
+        // 温度滑块事件
+        const temperatureSlider = document.getElementById('temperature');
+        const temperatureValue = document.getElementById('temperature-value');
+        
+        temperatureSlider.addEventListener('input', function() {
+            temperatureValue.textContent = this.value;
+        });
+        
+        // 保存设置
+        document.getElementById('save-settings').addEventListener('click', function() {
+            const settings = {
+                apiProvider: document.getElementById('api-provider').value,
+                apiEndpoint: document.getElementById('api-endpoint').value,
+                apiKey: document.getElementById('api-key').value,
+                modelName: document.getElementById('model-name').value,
+                temperature: parseFloat(document.getElementById('temperature').value)
+            };
+            
+            localStorage.setItem('phoneSettings', JSON.stringify(settings));
+            alert('设置已保存！');
+        });
+        
+        // 导出数据
+        document.getElementById('export-data').addEventListener('click', function() {
+            const data = {
+                settings: JSON.parse(localStorage.getItem('phoneSettings') || '{}'),
+                userInfo: {
+                    name: document.getElementById('user-name').textContent,
+                    bio: document.getElementById('user-bio').textContent,
+                    location: document.getElementById('user-location').textContent,
+                    avatar: document.getElementById('user-avatar').src
+                },
+                dynamicIsland: {
+                    isPlaying: isPlaying
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'phone-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            
+            URL.revokeObjectURL(url);
+        });
+        
+        // 导入数据
+        document.getElementById('import-data').addEventListener('click', function() {
+            document.getElementById('import-file').click();
+        });
+        
+        document.getElementById('import-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    // 恢复设置
+                    if (data.settings) {
+                        localStorage.setItem('phoneSettings', JSON.stringify(data.settings));
+                        loadSettings();
+                    }
+                    
+                    // 恢复用户信息
+                    if (data.userInfo) {
+                        document.getElementById('user-name').textContent = data.userInfo.name;
+                        document.getElementById('user-bio').textContent = data.userInfo.bio;
+                        document.getElementById('user-location').textContent = data.userInfo.location;
+                        document.getElementById('user-avatar').src = data.userInfo.avatar;
+                    }
+                    
+                    // 恢复灵动岛状态
+                    if (data.dynamicIsland) {
+                        isPlaying = data.dynamicIsland.isPlaying;
+                        updateDynamicIsland();
+                    }
+                    
+                    alert('数据导入成功！');
+                } catch (error) {
+                    alert('导入失败：文件格式不正确');
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+        });
+        
+        // 加载设置
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('phoneSettings') || '{}');
+            
+            document.getElementById('api-provider').value = settings.apiProvider || 'openai';
+            document.getElementById('api-endpoint').value = settings.apiEndpoint || '';
+            document.getElementById('api-key').value = settings.apiKey || '';
+            document.getElementById('model-name').value = settings.modelName || '';
+            document.getElementById('temperature').value = settings.temperature || 0.8;
+            document.getElementById('temperature-value').textContent = settings.temperature || 0.8;
+        }
+        
+        // 更新灵动岛状态
+        function updateDynamicIsland() {
+            const islandContent = dynamicIsland.querySelector('.island-content');
+            
+            if (isPlaying) {
+                islandContent.innerHTML = `
+                    <svg class="music-icon" viewBox="0 0 16 16" fill="white">
+                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                    </svg>
+                    <span>播放中...</span>
+                `;
+                dynamicIsland.style.width = '150px';
+            } else {
+                islandContent.innerHTML = `
+                    <svg class="music-icon" viewBox="0 0 16 16" fill="white">
+                        <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                        <path d="M11.536 5.464a.5.5 0 0 1 .708.708l-4.096 4.096a.5.5 0 0 1-.708 0L5.464 9.182a.5.5 0 1 1 .708-.708l1.768 1.768 3.596-3.596z"/>
+                    </svg>
+                    <span>未播放</span>
+                `;
+                dynamicIsland.style.width = '120px';
+            }
+        }
+        
+        // 初始化并定时更新
+        updateTime();
+        updateWifiStrength();
+        updateBatteryLevel();
+        
+        setInterval(updateTime, 1000); // 每秒更新时间
+        setInterval(updateWifiStrength, 5000); // 每5秒更新Wi-Fi信号
+        setInterval(updateBatteryLevel, 60000); // 每分钟更新电量
+        
+        // 美化应用功能
+const beautifyAppIcon = document.getElementById('beautify-app-icon');
+const beautifyApp = document.getElementById('beautify-app');
+const closeBeautify = document.getElementById('close-beautify');
+
+// 打开美化应用
+beautifyAppIcon.addEventListener('click', function() {
+    beautifyApp.style.display = 'block';
+    loadCurrentWallpaper();
+});
+
+// 关闭美化应用
+closeBeautify.addEventListener('click', function() {
+    beautifyApp.style.display = 'none';
+});
+
+// 本地上传壁纸
+document.getElementById('local-wallpaper').addEventListener('click', function() {
+    document.getElementById('wallpaper-file').click();
+});
+
+document.getElementById('wallpaper-file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            setWallpaper(e.target.result);
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// 网络链接上传壁纸
+document.getElementById('url-wallpaper').addEventListener('click', function() {
+    const urlInput = document.getElementById('url-wallpaper-input');
+    urlInput.style.display = urlInput.style.display === 'none' ? 'block' : 'none';
+});
+
+document.getElementById('confirm-wallpaper-url').addEventListener('click', function() {
+    const url = document.getElementById('wallpaper-url').value.trim();
+    if (url) {
+        // 验证图片URL
+        const tempImg = new Image();
+        tempImg.onload = function() {
+            setWallpaper(url);
+            document.getElementById('url-wallpaper-input').style.display = 'none';
+            document.getElementById('wallpaper-url').value = '';
+        };
+        tempImg.onerror = function() {
+            alert('图片加载失败，请检查URL是否正确');
+        };
+        tempImg.src = url;
+    }
+});
+
+// 设置壁纸函数
+function setWallpaper(url) {
+    // 设置桌面背景
+    document.querySelector('.desktop').style.backgroundImage = `url(${url})`;
+    document.querySelector('.desktop').style.backgroundSize = 'cover';
+    document.querySelector('.desktop').style.backgroundPosition = 'center';
+    
+    // 更新预览
+    document.getElementById('current-wallpaper-preview').style.backgroundImage = `url(${url})`;
+    
+    // 保存到本地存储
+    localStorage.setItem('phoneWallpaper', url);
+    
+    alert('壁纸设置成功！');
+}
+
+// 加载当前壁纸
+function loadCurrentWallpaper() {
+    const savedWallpaper = localStorage.getItem('phoneWallpaper');
+    if (savedWallpaper) {
+        document.querySelector('.desktop').style.backgroundImage = `url(${savedWallpaper})`;
+        document.querySelector('.desktop').style.backgroundSize = 'cover';
+        document.querySelector('.desktop').style.backgroundPosition = 'center';
+        
+        document.getElementById('current-wallpaper-preview').style.backgroundImage = `url(${savedWallpaper})`;
+    } else {
+        // 默认壁纸
+        document.getElementById('current-wallpaper-preview').style.backgroundColor = '#f0f0f0';
+    }
+}
+
+// 页面加载时加载壁纸
+document.addEventListener('DOMContentLoaded', function() {
+    loadCurrentWallpaper();
+});
+// 字体设置功能
+const fontUrlInput = document.getElementById('font-url');
+const previewFontBtn = document.getElementById('preview-font');
+const fontPreview = document.getElementById('font-preview');
+const fontSizeSlider = document.getElementById('font-size');
+const fontSizeValue = document.getElementById('font-size-value');
+const saveFontSettingsBtn = document.getElementById('save-font-settings');
+const resetFontBtn = document.getElementById('reset-font');
+
+// 预览字体
+previewFontBtn.addEventListener('click', function() {
+    const fontUrl = fontUrlInput.value.trim();
+    
+    if (!fontUrl) {
+        alert('请输入字体URL');
+        return;
+    }
+    
+    // 验证字体URL格式
+    const fontExtensions = ['.ttf', '.otf', '.woff', '.woff2'];
+    const hasValidExtension = fontExtensions.some(ext => fontUrl.toLowerCase().endsWith(ext));
+    
+    if (!hasValidExtension) {
+        alert('请输入有效的字体文件URL（支持.ttf, .otf, .woff, .woff2格式）');
+        return;
+    }
+    
+    // 创建字体样式
+    const fontStyle = document.createElement('style');
+    fontStyle.id = 'preview-font-style';
+    fontStyle.textContent = `
+        @font-face {
+            font-family: 'PreviewFont';
+            src: url('${fontUrl}');
+        }
+        #font-preview {
+            font-family: 'PreviewFont', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+    `;
+    
+    // 移除旧的预览样式
+    const oldStyle = document.getElementById('preview-font-style');
+    if (oldStyle) {
+        oldStyle.remove();
+    }
+    
+    // 添加新样式
+    document.head.appendChild(fontStyle);
+    
+    alert('字体预览已应用，请查看预览区域效果');
+});
+
+// 字体大小滑块事件
+fontSizeSlider.addEventListener('input', function() {
+    fontSizeValue.textContent = this.value + 'px';
+    
+    // 实时预览字体大小
+    const preview = document.getElementById('font-preview');
+    preview.style.fontSize = this.value + 'px';
+});
+
+// 保存字体设置
+saveFontSettingsBtn.addEventListener('click', function() {
+    const fontUrl = fontUrlInput.value.trim();
+    const fontSize = fontSizeSlider.value;
+    
+    // 保存到本地存储
+    const fontSettings = {
+        fontUrl: fontUrl,
+        fontSize: fontSize
+    };
+    
+    localStorage.setItem('phoneFontSettings', JSON.stringify(fontSettings));
+    
+    // 应用字体设置
+    applyFontSettings(fontSettings);
+    
+    alert('字体设置已保存！');
+});
+
+// 恢复默认字体
+resetFontBtn.addEventListener('click', function() {
+    // 清除本地存储
+    localStorage.removeItem('phoneFontSettings');
+    
+    // 重置输入框
+    fontUrlInput.value = '';
+    fontSizeSlider.value = '14';
+    fontSizeValue.textContent = '14px';
+    
+    // 移除自定义字体
+    const customFontStyle = document.getElementById('custom-font-style');
+    if (customFontStyle) {
+        customFontStyle.remove();
+    }
+    
+    // 恢复默认字体大小
+    document.body.classList.remove('font-size-12', 'font-size-13', 'font-size-14', 
+                                 'font-size-15', 'font-size-16', 'font-size-17', 'font-size-18');
+    document.body.classList.add('font-size-14');
+    
+    // 重置预览区域
+    const preview = document.getElementById('font-preview');
+    preview.style.fontFamily = '';
+    preview.style.fontSize = '14px';
+    
+    alert('已恢复默认字体设置');
+});
+
+// 应用字体设置函数
+function applyFontSettings(settings) {
+    if (!settings) return;
+    
+    // 应用自定义字体
+    if (settings.fontUrl) {
+        const fontStyle = document.createElement('style');
+        fontStyle.id = 'custom-font-style';
+        fontStyle.textContent = `
+            @font-face {
+                font-family: 'CustomFont';
+                src: url('${settings.fontUrl}');
+            }
+            body, .phone-frame {
+                font-family: 'CustomFont', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            }
+        `;
+        
+        // 移除旧的字体样式
+        const oldStyle = document.getElementById('custom-font-style');
+        if (oldStyle) {
+            oldStyle.remove();
+        }
+        
+        // 添加新字体样式
+        document.head.appendChild(fontStyle);
+    }
+    
+    // 应用字体大小
+    if (settings.fontSize) {
+        // 移除所有字体大小类
+        document.body.classList.remove('font-size-12', 'font-size-13', 'font-size-14', 
+                                     'font-size-15', 'font-size-16', 'font-size-17', 'font-size-18');
+        // 添加当前字体大小类
+        document.body.classList.add(`font-size-${settings.fontSize}`);
+    }
+}
+
+// 加载字体设置
+function loadFontSettings() {
+    const fontSettings = JSON.parse(localStorage.getItem('phoneFontSettings') || '{}');
+    
+    if (fontSettings.fontUrl) {
+        fontUrlInput.value = fontSettings.fontUrl;
+    }
+    
+    if (fontSettings.fontSize) {
+        fontSizeSlider.value = fontSettings.fontSize;
+        fontSizeValue.textContent = fontSettings.fontSize + 'px';
+    }
+    
+    // 应用保存的设置
+    applyFontSettings(fontSettings);
+}
+
+// 在打开美化应用时加载字体设置
+beautifyAppIcon.addEventListener('click', function() {
+    beautifyApp.style.display = 'block';
+    loadCurrentWallpaper();
+    loadFontSettings(); // 加载字体设置
+});
+
+// 页面加载时应用字体设置
+document.addEventListener('DOMContentLoaded', function() {
+    loadCurrentWallpaper();
+    loadFontSettings(); // 加载字体设置
+});
+    </script>
+</body>
+</html>
